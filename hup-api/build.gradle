@@ -1,0 +1,3 @@
+// Pure interfaces — no Hazelcast dependency
+dependencies {
+}

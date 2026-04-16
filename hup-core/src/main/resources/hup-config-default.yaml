@@ -1,0 +1,44 @@
+proxy:
+  bindAddress: "0.0.0.0"
+  port: 5701
+  adminPort: 8080
+  authentication:
+    groupName: "dev"
+    groupPassword: "dev-pass"
+
+legacyCluster:
+  addresses:
+    - "127.0.0.1:5701"
+  groupName: "dev"
+  groupPassword: "dev-pass"
+  connectionTimeoutMs: 5000
+  smartRouting: true
+
+modernCluster:
+  clusterName: "dev"
+  addresses:
+    - "127.0.0.1:5702"
+  connectionTimeoutMs: 5000
+
+migration:
+  enabled: true
+  maps: []
+  batchSize: 500
+  entriesPerSecond: 10000
+  concurrentPartitions: 4
+  preserveTtl: true
+
+validation:
+  sampleRate: 0.01
+  fullScanBeforeFlip: true
+  mismatchThreshold: 0
+
+dualWrite:
+  retryQueueMaxDepth: 1000000
+  retryBackoffInitialMs: 100
+  retryBackoffMaxMs: 30000
+  retryPersistencePath: "./data/retry-queue"
+
+observability:
+  metricsPort: 9090
+  metricsPath: "/metrics"

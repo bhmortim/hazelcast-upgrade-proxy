@@ -1,0 +1,42 @@
+plugins {
+    id 'com.github.johnrengelman.shadow'
+}
+
+dependencies {
+    implementation project(':hup-api')
+    implementation "com.hazelcast:hazelcast-client:${hazelcastLegacyVersion}"
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    // Shade all com.hazelcast 3.x classes to avoid classpath conflict with 5.x
+    relocate 'com.hazelcast', 'com.hup.shaded.hz3'
+
+    // Merge service files so SPI still works under shaded packages
+    mergeServiceFiles()
+
+    dependencies {
+        include(dependency('com.hazelcast:.*'))
+    }
+}
+
+// Replace the standard jar with the shadow jar
+jar.enabled = false
+assemble.dependsOn shadowJar
+
+// Expose the shadow configuration so other modules can depend on the shaded jar
+configurations {
+    shadowElements {
+        canBeConsumed = true
+        canBeResolved = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.SHADOWED))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
+                      objects.named(LibraryElements, LibraryElements.JAR))
+        }
+        outgoing.artifact(tasks.shadowJar)
+    }
+}

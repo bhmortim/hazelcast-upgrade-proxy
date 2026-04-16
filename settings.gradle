@@ -1,0 +1,5 @@
+rootProject.name = 'hazelcast-upgrade-proxy'
+
+include 'hup-api'
+include 'hup-legacy-client'
+include 'hup-core'

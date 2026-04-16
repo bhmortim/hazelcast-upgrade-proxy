@@ -1,0 +1,44 @@
+plugins {
+    id 'application'
+    id 'com.github.johnrengelman.shadow'
+}
+
+application {
+    mainClass = 'com.hup.HazelcastUpgradeProxy'
+}
+
+dependencies {
+    implementation project(':hup-api')
+    implementation project(path: ':hup-legacy-client', configuration: 'shadowElements')
+
+    // Hazelcast 5.x — unshaded, native on the classpath
+    implementation "com.hazelcast:hazelcast:${hazelcastModernVersion}"
+
+    // Netty — Protocol 1.0 server + admin HTTP
+    implementation "io.netty:netty-transport:${nettyVersion}"
+    implementation "io.netty:netty-codec:${nettyVersion}"
+    implementation "io.netty:netty-codec-http:${nettyVersion}"
+    implementation "io.netty:netty-handler:${nettyVersion}"
+    implementation "io.netty:netty-buffer:${nettyVersion}"
+    implementation "io.netty:netty-common:${nettyVersion}"
+
+    // Config
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:${jacksonVersion}"
+
+    // Metrics
+    implementation "io.micrometer:micrometer-core:${micrometerVersion}"
+    implementation "io.micrometer:micrometer-registry-prometheus:${micrometerVersion}"
+
+    // Logging
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+    runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
+
+    // Test
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+}
